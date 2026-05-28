@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Variable Continua - Caos a Orden</title>
+    <!-- Usamos Tailwind CSS para los estilos a través de CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Transiciones suaves para los elementos */
+        .item-transition {
+            transition: all 1s ease-in-out;
+        }
+        .fade-in {
+            opacity: 1;
+            transition: opacity 1s ease-in-out;
+            pointer-events: auto;
+        }
+        .fade-out {
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col items-center justify-center p-4 font-sans text-slate-800">
+
+    <div class="w-full max-w-4xl text-center mb-6">
+        <h1 class="text-3xl md:text-4xl font-bold text-indigo-700 mb-2">
+            Variable Continua: Agrupando en Intervalos
+        </h1>
+        <p class="text-lg text-slate-600">
+            ¿Cuánto miden los alumnos de 1º de ESO? (en cm)
+        </p>
+    </div>
+
+    <!-- Contenedor Principal -->
+    <div id="main-container" class="w-full max-w-4xl bg-white h-[500px] md:h-[600px] rounded-2xl shadow-xl border border-slate-200 relative overflow-hidden flex flex-col">
+        
+        <!-- Tabla (Oculta en Paso 1 y 2, visible en Paso 3) -->
+        <div id="table-view" class="absolute inset-0 fade-out z-0">
+            <!-- Cabecera Tabla -->
+            <div class="absolute top-[8%] left-0 w-full flex text-sm md:text-base font-bold text-slate-500 border-b-2 border-indigo-100 pb-2">
+                <div class="w-[25%] text-center">Intervalos / Clases <span class="text-indigo-500 text-xs ml-1">(Lᵢ - Lᵢ₊₁)</span></div>
+                <div class="w-[55%] text-center">Datos Agrupados</div>
+                <div class="w-[20%] text-center">Frecuencia Abs. <span class="text-indigo-500 text-xs ml-1">(fᵢ)</span></div>
+            </div>
+
+            <!-- Líneas divisoras -->
+            <div class="absolute top-[8%] bottom-[12%] left-[25%] border-r-2 border-slate-100"></div>
+            <div class="absolute top-[8%] bottom-[12%] left-[80%] border-r-2 border-slate-100"></div>
+
+            <!-- Nombres Intervalos -->
+            <div class="absolute left-[2%] w-[21%] text-center font-mono font-semibold text-lg md:text-xl text-slate-700 bg-slate-50 rounded-md py-1 border border-slate-200 shadow-sm" style="top: 25%; transform: translateY(-25%);">[140, 150)</div>
+            <div class="absolute left-[2%] w-[21%] text-center font-mono font-semibold text-lg md:text-xl text-slate-700 bg-slate-50 rounded-md py-1 border border-slate-200 shadow-sm" style="top: 43%; transform: translateY(-25%);">[150, 160)</div>
+            <div class="absolute left-[2%] w-[21%] text-center font-mono font-semibold text-lg md:text-xl text-slate-700 bg-slate-50 rounded-md py-1 border border-slate-200 shadow-sm" style="top: 61%; transform: translateY(-25%);">[160, 170)</div>
+            <div class="absolute left-[2%] w-[21%] text-center font-mono font-semibold text-lg md:text-xl text-slate-700 bg-slate-50 rounded-md py-1 border border-slate-200 shadow-sm" style="top: 79%; transform: translateY(-25%);">[170, 180]</div>
+
+            <!-- Frecuencias -->
+            <div class="absolute left-[80%] w-[20%] text-center font-black text-3xl text-indigo-600" style="top: 25%; transform: translateY(-20%);">5</div>
+            <div class="absolute left-[80%] w-[20%] text-center font-black text-3xl text-indigo-600" style="top: 43%; transform: translateY(-20%);">8</div>
+            <div class="absolute left-[80%] w-[20%] text-center font-black text-3xl text-indigo-600" style="top: 61%; transform: translateY(-20%);">7</div>
+            <div class="absolute left-[80%] w-[20%] text-center font-black text-3xl text-indigo-600" style="top: 79%; transform: translateY(-20%);">5</div>
+
+            <!-- Total -->
+            <div class="absolute bottom-[2%] left-0 w-full flex border-t-2 border-indigo-200 pt-4 bg-indigo-50/50">
+                <div class="w-[80%] text-right pr-8 font-bold text-lg text-slate-600">Total (N) =</div>
+                <div class="w-[20%] text-center font-black text-2xl text-indigo-800">25</div>
+            </div>
+        </div>
+
+        <!-- Contenedor donde se inyectarán las etiquetas de datos -->
+        <div id="items-container" class="absolute inset-0 z-10 pointer-events-none"></div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div class="w-full max-w-4xl mt-6 bg-white rounded-xl shadow-md border border-slate-200 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+        
+        <!-- Textos Explicativos Dinámicos -->
+        <div class="flex-1 px-4 text-center md:text-left">
+            <div id="text-step-1" class="text-base md:text-lg text-slate-700 block">
+                <strong class="text-red-500 text-xl block mb-1">Paso 1: El Caos Continuo</strong> 
+                Tenemos 25 estaturas exactas. Como es una <strong>Variable Continua</strong>, casi nadie mide exactamente lo mismo. Si hacemos una fila por cada número, ¡tendríamos una tabla gigante!
+            </div>
+            <div id="text-step-2" class="text-base md:text-lg text-slate-700 hidden">
+                <strong class="text-amber-500 text-xl block mb-1">Paso 2: Creando "Cajas" (Intervalos)</strong> 
+                ¿La solución? Agruparlos en "cajas" llamadas <strong>Intervalos</strong>. Por ejemplo: todos los que miden entre 140cm y 149cm van a la primera fila. ¡Mira cómo adquieren color!
+            </div>
+            <div id="text-step-3" class="text-base md:text-lg text-slate-700 hidden">
+                <strong class="text-green-600 text-xl block mb-1">Paso 3: Tabla de Frecuencias con Intervalos</strong> 
+                Ahora la Variable (xᵢ) son los propios Intervalos. Contamos cuántos alumnos han caído en cada "caja" y esa es nuestra <strong>Frecuencia Absoluta (fᵢ)</strong>.
+            </div>
+        </div>
+
+        <!-- Botones de Control -->
+        <div class="flex gap-2">
+            <button id="btn-prev" class="px-3 py-2 md:px-4 md:py-2 rounded-lg font-semibold transition-colors whitespace-nowrap bg-slate-200 hover:bg-slate-300 text-slate-700">
+                🔄 Nuevo Caos
+            </button>
+            
+            <button id="btn-next" class="px-4 py-2 md:px-6 md:py-2 rounded-lg font-bold shadow-sm transition-all whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white hover:shadow-md">
+                Siguiente ➡️
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Datos de configuración de intervalos
+        const INTERVALOS = [
+            { id: 'i1', min: 140, max: 149, count: 5, color: 'bg-blue-100 text-blue-800 border-blue-300' },
+            { id: 'i2', min: 150, max: 159, count: 8, color: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+            { id: 'i3', min: 160, max: 169, count: 7, color: 'bg-amber-100 text-amber-800 border-amber-300' },
+            { id: 'i4', min: 170, max: 180, count: 5, color: 'bg-rose-100 text-rose-800 border-rose-300' }
+        ];
+
+        let currentStep = 1;
+        let generatedItems = [];
+        const itemsContainer = document.getElementById('items-container');
+
+        // Función para generar los datos aleatorios y sus posiciones
+        function initData() {
+            generatedItems = [];
+            let itemId = 0;
+
+            INTERVALOS.forEach((intervalo, catIndex) => {
+                for (let i = 0; i < intervalo.count; i++) {
+                    const estatura = Math.floor(Math.random() * (intervalo.max - intervalo.min + 1)) + intervalo.min;
+                    
+                    // Posición Aleatoria (Caos)
+                    const caosX = 10 + Math.random() * 70;
+                    const caosY = 15 + Math.random() * 60;
+                    const rotacion = Math.random() * 40 - 20;
+
+                    // Posición Ordenada (Filas)
+                    const ordenY = 25 + catIndex * 18;
+                    const ordenX = 28 + i * 8; 
+
+                    generatedItems.push({
+                        id: 'item-' + itemId++,
+                        valor: estatura,
+                        color: intervalo.color,
+                        caosX, caosY, ordenX, ordenY, rotacion
+                    });
+                }
+            });
+
+            // Desordenar array
+            generatedItems.sort(() => Math.random() - 0.5);
+            renderItems();
+        }
+
+        // Función para crear los elementos HTML en pantalla
+        function renderItems() {
+            itemsContainer.innerHTML = '';
+            generatedItems.forEach(item => {
+                const div = document.createElement('div');
+                div.id = item.id;
+                div.className = `absolute px-2 py-1 md:px-3 md:py-2 text-sm md:text-base font-bold rounded-md shadow-sm border flex items-center justify-center item-transition bg-white text-slate-700 border-slate-300`;
+                div.innerText = item.valor;
+                
+                // Aplicar estilos iniciales (Paso 1)
+                div.style.left = `${item.caosX}%`;
+                div.style.top = `${item.caosY}%`;
+                div.style.transform = `translate(-50%, -50%) rotate(${item.rotacion}deg) scale(1.1)`;
+                div.style.zIndex = Math.floor(Math.random() * 100);
+
+                itemsContainer.appendChild(div);
+            });
+        }
+
+        // Función principal para actualizar la vista según el paso
+        function updateStep() {
+            const tableView = document.getElementById('table-view');
+            
+            // Actualizar Textos
+            document.getElementById('text-step-1').style.display = currentStep === 1 ? 'block' : 'none';
+            document.getElementById('text-step-2').style.display = currentStep === 2 ? 'block' : 'none';
+            document.getElementById('text-step-3').style.display = currentStep === 3 ? 'block' : 'none';
+
+            // Actualizar Botones
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            
+            if (currentStep === 1) {
+                btnPrev.innerText = '🔄 Nuevo Caos';
+                btnPrev.className = 'px-3 py-2 md:px-4 md:py-2 rounded-lg font-semibold transition-colors whitespace-nowrap bg-slate-200 hover:bg-slate-300 text-slate-700';
+            } else {
+                btnPrev.innerText = '⬅️ Volver';
+                btnPrev.className = 'px-3 py-2 md:px-4 md:py-2 rounded-lg font-semibold transition-colors whitespace-nowrap bg-indigo-100 hover:bg-indigo-200 text-indigo-700';
+            }
+
+            if (currentStep === 3) {
+                btnNext.className = 'px-4 py-2 md:px-6 md:py-2 rounded-lg font-bold shadow-sm transition-all whitespace-nowrap bg-slate-300 text-slate-500 cursor-not-allowed opacity-50';
+                btnNext.disabled = true;
+            } else {
+                btnNext.className = 'px-4 py-2 md:px-6 md:py-2 rounded-lg font-bold shadow-sm transition-all whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white hover:shadow-md';
+                btnNext.disabled = false;
+            }
+
+            // Mostrar/Ocultar Tabla (Fondo)
+            if (currentStep === 3) {
+                tableView.classList.remove('fade-out');
+                tableView.classList.add('fade-in');
+            } else {
+                tableView.classList.remove('fade-in');
+                tableView.classList.add('fade-out');
+            }
+
+            // Mover las Etiquetas (Tarjetitas)
+            generatedItems.forEach(item => {
+                const el = document.getElementById(item.id);
+                if (currentStep === 1) {
+                    // Volver al Caos
+                    el.className = `absolute px-2 py-1 md:px-3 md:py-2 text-sm md:text-base font-bold rounded-md shadow-sm border flex items-center justify-center item-transition bg-white text-slate-700 border-slate-300`;
+                    el.style.left = `${item.caosX}%`;
+                    el.style.top = `${item.caosY}%`;
+                    el.style.transform = `translate(-50%, -50%) rotate(${item.rotacion}deg) scale(1.1)`;
+                    el.style.zIndex = Math.floor(Math.random() * 100);
+                } else {
+                    // Ordenar en Filas (Paso 2 y 3)
+                    el.className = `absolute px-2 py-1 md:px-3 md:py-2 text-sm md:text-base font-bold rounded-md shadow-sm border flex items-center justify-center item-transition ${item.color}`;
+                    el.style.left = `${item.ordenX}%`;
+                    el.style.top = `${item.ordenY}%`;
+                    el.style.transform = `translate(-50%, -50%) rotate(0deg) scale(1)`;
+                    el.style.zIndex = 10;
+                }
+            });
+        }
+
+        // Eventos de botones
+        document.getElementById('btn-next').addEventListener('click', () => {
+            if (currentStep < 3) {
+                currentStep++;
+                updateStep();
+            }
+        });
+
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            if (currentStep === 1) {
+                initData(); // Nuevo Caos
+            } else {
+                currentStep--;
+                updateStep();
+            }
+        });
+
+        // Iniciar al cargar la página
+        window.onload = initData;
+
+    </script>
+</body>
+</html>
